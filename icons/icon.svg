@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <!-- Luminous modern oceanic sky -> periwinkle -> indigo gradient -->
+    <linearGradient id="bgGrad" x1="12%" y1="6%" x2="88%" y2="94%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="52%" stop-color="#4F7DF3"/>
+      <stop offset="100%" stop-color="#6D4AFF"/>
+    </linearGradient>
+
+    <!-- Soft top-left specular glow -->
+    <radialGradient id="topGlow" cx="24%" cy="18%" r="65%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Crisp white sidebar pill gradient -->
+    <linearGradient id="sidebarGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.98"/>
+      <stop offset="100%" stop-color="#EEF4FF" stop-opacity="0.92"/>
+    </linearGradient>
+
+    <!-- Translucent right viewport card -->
+    <linearGradient id="paneGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.16"/>
+    </linearGradient>
+
+    <!-- Subtle inner border highlight -->
+    <linearGradient id="rimGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.08"/>
+    </linearGradient>
+
+    <filter id="cardShadow" x="-15%" y="-12%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#1E1B4B" flood-opacity="0.24"/>
+    </filter>
+  </defs>
+
+  <!-- Squircle Base -->
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#bgGrad)"/>
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#topGlow)"/>
+  <rect x="28" y="28" width="456" height="456" rx="108" fill="none" stroke="url(#rimGrad)" stroke-width="5"/>
+
+  <!-- Right Main Viewport Card (translucent rounded surface) -->
+  <rect x="234" y="106" width="182" height="300" rx="34" fill="url(#paneGrad)" stroke="#FFFFFF" stroke-opacity="0.26" stroke-width="4"/>
+
+  <!-- Left Active Sidebar Pill (bold crisp white, pops cleanly even at 16x16) -->
+  <g filter="url(#cardShadow)">
+    <rect x="96" y="106" width="114" height="300" rx="34" fill="url(#sidebarGrad)"/>
+  </g>
+
+  <!-- Subtle Sidebar Interior Accents (2 Favorites dots + 2 clean nav bars) -->
+  <rect x="118" y="138" width="31" height="28" rx="9" fill="#4F7DF3" fill-opacity="0.26"/>
+  <rect x="157" y="138" width="31" height="28" rx="9" fill="#6D4AFF" fill-opacity="0.22"/>
+  <rect x="118" y="190" width="70" height="16" rx="8" fill="#4F7DF3" fill-opacity="0.82"/>
+  <rect x="118" y="222" width="54" height="14" rx="7" fill="#64748B" fill-opacity="0.30"/>
+  <rect x="118" y="250" width="62" height="14" rx="7" fill="#64748B" fill-opacity="0.24"/>
+
+  <!-- Tiny Space Dots at Bottom of Sidebar -->
+  <circle cx="132" cy="366" r="8" fill="#4F7DF3" fill-opacity="0.85"/>
+  <circle cx="153" cy="366" r="6.5" fill="#64748B" fill-opacity="0.30"/>
+  <circle cx="174" cy="366" r="6.5" fill="#64748B" fill-opacity="0.30"/>
+</svg>

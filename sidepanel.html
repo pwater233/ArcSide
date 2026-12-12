@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ArcSidePanel</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <!-- Dedicated Background Layer (independent opacity, text stays 100% crisp) -->
+  <div class="bg-layer" id="bgLayer"></div>
+
+  <div class="app">
+    <!-- Top Favorites Grid -->
+    <section class="favorites-section" id="favoritesSection">
+      <div class="favorites-grid" id="favoritesGrid" data-dropzone="favorites"></div>
+    </section>
+
+    <!-- Fixed Space Header (stays pinned while bookmarks & tabs scroll) -->
+    <div class="space-header" id="spaceHeader">
+      <div class="space-title-wrap">
+        <span class="space-icon-badge" id="spaceIconBadge"></span>
+        <h1 class="space-title" id="spaceTitle">Loading...</h1>
+        <span class="space-count" id="spaceCount"></span>
+      </div>
+      <div class="space-actions">
+        <button class="icon-btn" id="btnSearch" title="快速搜索 (⌘K / Ctrl+K)" data-lucide="search"></button>
+        <button class="icon-btn" id="btnPinCurrent" title="收藏当前网页到此空间" data-lucide="plus"></button>
+        <button class="icon-btn" id="btnNewFolder" title="新建文件夹" data-lucide="folder-plus"></button>
+      </div>
+    </div>
+
+    <!-- Scrollable Stage with Top ↑ and Bottom ↓ Floating Indicators -->
+    <div class="scroll-stage">
+      <button type="button" class="scroll-float-btn scroll-top-btn hidden" id="btnScrollToTop" title="回到顶部" data-lucide="arrow-up"></button>
+
+      <main class="main-scroll" id="mainScroll">
+        <!-- Pinned Bookmarks Tree -->
+        <section class="pinned-section" id="pinnedSection">
+          <div class="bookmark-tree" id="bookmarkTree" data-dropzone="space-root"></div>
+        </section>
+
+        <!-- Divider + New Tab / Clear Bar -->
+        <div class="section-divider">
+          <div class="divider-line"></div>
+          <div class="tabs-toolbar">
+            <button class="new-tab-btn" id="btnNewTab">
+              <span class="btn-icon" data-lucide="plus"></span>
+              <span>新建标签页</span>
+            </button>
+            <button class="clear-tabs-btn" id="btnClearTabs" title="关闭除当前页外的所有非固定标签页">Clear</button>
+          </div>
+        </div>
+
+        <!-- Open Tabs (Unpinned tabs in current window) -->
+        <section class="tabs-section" id="tabsSection">
+          <div class="tabs-list" id="tabsList"></div>
+        </section>
+      </main>
+
+      <button type="button" class="scroll-float-btn scroll-tabs-btn hidden" id="btnScrollToTabs" title="查看下方打开的标签页" data-lucide="arrow-down"></button>
+    </div>
+
+    <!-- Bottom Space Switcher Dock -->
+    <footer class="space-dock" id="spaceDock">
+      <button class="dock-btn" id="btnSettings" title="主题配色与快捷键" data-lucide="palette"></button>
+      <div class="space-tabs" id="spaceTabs"></div>
+      <button class="dock-btn" id="btnNewSpace" title="新建空间 (Chrome 书签栏一级目录)" data-lucide="plus"></button>
+    </footer>
+  </div>
+
+  <!-- Theme Studio Popover (Circular Harmony Pad + Clean Opacity Slider) -->
+  <div class="theme-studio hidden" id="settingsPanel" tabindex="-1">
+    <!-- Circular 2D Harmony Color Pad -->
+    <div class="theme-pad" id="themePad">
+      <!-- Top Mode Switcher: Auto / Light / Dark -->
+      <div class="theme-modes" id="themeModes">
+        <button type="button" class="theme-mode-btn" data-mode="auto" title="跟随系统" data-lucide="sparkles"></button>
+        <button type="button" class="theme-mode-btn" data-mode="light" title="浅色系" data-lucide="sun"></button>
+        <button type="button" class="theme-mode-btn" data-mode="dark" title="深色系" data-lucide="moon"></button>
+      </div>
+
+      <!-- Draggable Linked Color Pucks Layer -->
+      <div class="theme-pucks-layer" id="themePucksLayer"></div>
+
+      <!-- Bottom - / + Color Stop Count (1 = solid, 2 = symmetric, 3 = triangle) -->
+      <div class="theme-pad-controls">
+        <button type="button" class="theme-pad-btn" id="btnRemovePuck" title="减少颜色节点" data-lucide="minus"></button>
+        <button type="button" class="theme-pad-btn" id="btnAddPuck" title="增加颜色节点（1单色 / 2对称 / 3三角）" data-lucide="plus"></button>
+      </div>
+    </div>
+
+    <!-- Bottom Controls Area -->
+    <div class="theme-bottom" id="themeBottom">
+      <!-- Quick Neutral / Preset Circles Strip -->
+      <div class="theme-swatches-bar">
+        <button type="button" class="swatch-nav-btn" id="btnSwatchPrev" title="切换预设页" data-lucide="chevron-left"></button>
+        <div class="theme-swatches" id="themeSwatches"></div>
+        <button type="button" class="swatch-nav-btn" id="btnSwatchNext" title="切换预设页" data-lucide="chevron-right"></button>
+      </div>
+
+      <!-- Compact Footer: Shortcut + Reset -->
+      <div class="theme-footer">
+        <button type="button" class="theme-shortcut-btn" id="btnOpenShortcuts" title="点击修改 Chrome 全局开关快捷键">
+          <span>开关侧栏</span>
+          <kbd id="valToggleShortcut">⌘⇧S</kbd>
+        </button>
+        <button type="button" class="theme-reset-btn" id="btnResetSettings" title="恢复透明默认">
+          <span class="btn-icon" data-lucide="rotate-ccw"></span>
+          <span>重置</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Context Menu (tabindex="-1" guarantees blur dismissal) -->
+  <div class="context-menu hidden" id="contextMenu" role="menu" tabindex="-1"></div>
+
+  <!-- Modal Dialog (Rename / Edit / New Folder / Space Icon Picker / Confirm) -->
+  <div class="modal-backdrop hidden" id="modalBackdrop">
+    <div class="modal-card" id="modalCard">
+      <h2 class="modal-title" id="modalTitle">编辑</h2>
+      <form id="modalForm">
+        <div class="modal-fields" id="modalFields"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="modalCancel">取消</button>
+          <button type="submit" class="btn-primary" id="modalSubmit">确定</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Quick Search Overlay (Cmd/Ctrl + K) -->
+  <div class="search-backdrop hidden" id="searchBackdrop">
+    <div class="search-card">
+      <div class="search-input-wrap">
+        <span class="search-input-icon" data-lucide="search"></span>
+        <input type="text" id="searchInput" placeholder="搜索书签或已打开标签页..." autocomplete="off">
+        <kbd>ESC</kbd>
+      </div>
+      <div class="search-results" id="searchResults"></div>
+    </div>
+  </div>
+
+  <!-- Morphing Drag Ghost -->
+  <div class="drag-ghost hidden" id="dragGhost">
+    <img class="drag-ghost-fav" id="dragGhostFav" alt="">
+    <span class="drag-ghost-title" id="dragGhostTitle"></span>
+  </div>
+
+  <!-- Arc-style Hover Pill Tooltip for Bottom Space Dock -->
+  <div class="space-tooltip hidden" id="spaceTooltip">
+    <span class="space-tooltip-name" id="spaceTooltipName"></span>
+    <span class="space-tooltip-keys">
+      <kbd>⌃</kbd>
+      <kbd id="spaceTooltipNum">1</kbd>
+    </span>
+  </div>
+
+  <!-- Subtle Toast -->
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="lucide-icons.js"></script>
+  <script src="phosphor-icons.js"></script>
+  <script src="sidepanel.js"></script>
+</body>
+</html>
